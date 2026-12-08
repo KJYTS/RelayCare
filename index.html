@@ -239,7 +239,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .fs .cdots{bottom:12px}
 #fsDemoInput{position:absolute;inset:0;z-index:4;cursor:none;touch-action:none}
 #fsDemoCursor{position:absolute;top:0;left:0;z-index:5;width:34px;pointer-events:none}
-#fsDemoCursor img{display:block;width:100%;transform-origin:2.58px 2.58px}
+#fsDemoCursor img{display:block;width:100%;transform-origin:3.15px 3.65px}
 #fsDemoCursor.pressed img{animation:demo-press 130ms ease-in-out}
 @keyframes demo-press{50%{transform:scale(.8)}}
 
@@ -985,7 +985,7 @@ html{scroll-snap-type:y proximity}
 
 <div class="fs" id="fs">
   <div id="fsDemoInput" tabindex="-1" hidden></div>
-  <div id="fsDemoCursor" aria-hidden="true" hidden><img src="img/presenter-cursor.svg" alt=""></div>
+  <div id="fsDemoCursor" aria-hidden="true" hidden><img src="img/presenter-cursor.svg?v=2" alt=""></div>
   <div class="fsstage"><iframe id="fsFrame" title="UI 프로토타입 전체화면"></iframe></div>
   <div class="fsctl">
     <span class="fslab" id="fsLabel"></span>
@@ -1354,8 +1354,8 @@ const fsDemo = (() => {
 
   function moveCursor(point){
     cursorPosition = point;
-    // Align the arrow tip (5, 5 in the SVG) with the button center.
-    cursor.style.transform = `translate(${point.x}px,${point.y}px) translate(-2.58px,-2.58px)`;
+    // Align the arrow tip (351, 279 in the SVG) with the button center.
+    cursor.style.transform = `translate(${point.x}px,${point.y}px) translate(-3.15px,-3.65px)`;
   }
 
   function targetCenter(target, inFrame){
