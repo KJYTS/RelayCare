@@ -237,6 +237,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .fs .fsctl button:disabled{opacity:.3}
 .fs .fsctl .fsclose{background:#fff;color:#1B1512;font-weight:700}
 .fs .cdots{bottom:12px}
+#fsDemoInput{position:absolute;inset:0;z-index:4;cursor:none;touch-action:none}
+#fsDemoCursor{position:absolute;top:0;left:0;z-index:5;width:34px;pointer-events:none}
+#fsDemoCursor img{display:block;width:100%;transform-origin:35% 0}
+#fsDemoCursor.pressed img{animation:demo-press 130ms ease-in-out}
+@keyframes demo-press{50%{transform:scale(.8)}}
 
 /* ===== v4 ===== */
 .emo-svg .chip{font-family:"Gowun Dodum","Pretendard Variable",sans-serif;font-size:16.5px;font-weight:400}
@@ -979,6 +984,8 @@ html{scroll-snap-type:y proximity}
 </section>
 
 <div class="fs" id="fs">
+  <div id="fsDemoInput" tabindex="-1" hidden></div>
+  <div id="fsDemoCursor" aria-hidden="true" hidden><img src="img/openclipart-vectors-cursor-154478.svg" alt=""></div>
   <div class="fsstage"><iframe id="fsFrame" title="UI 프로토타입 전체화면"></iframe></div>
   <div class="fsctl">
     <span class="fslab" id="fsLabel"></span>
@@ -1217,7 +1224,7 @@ function view(s,i){
 function pickStep(si,ci){
   const s=DATA.scenarios[si]; if(!s) return;
   const k=ci===undefined?0:Math.max(0,s.cols.indexOf(ci));
-  if(ci===undefined) startAuto(); else { stopAuto(); cancelAnimationFrame(walkRaf); }
+  if(ci===undefined && !fsDemo.has(s.n)) startAuto(s); else { stopAuto(); cancelAnimationFrame(walkRaf); }
   if(si===cur){ sub=k; refreshSub(); return; }
   cur=si; sub=k;
   history.replaceState(null,"",`#s${si+1}`);
@@ -1227,8 +1234,8 @@ function pickStep(si,ci){
 /* 여러 세부 단계가 있는 스텝은 몇 초마다 다음 단계로 자동 이동 */
 let autoT=0;
 function stopAuto(){ clearTimeout(autoT); autoT=0; }
-function startAuto(){
-  stopAuto(); const s=DATA.scenarios[cur]; if(s.cols.length<2) return;
+function startAuto(s=DATA.scenarios[cur]){
+  stopAuto(); if(fsDemo.has(s.n) || s.cols.length<2) return;
   autoT=setTimeout(()=>{ if($("#sheet").classList.contains("open")) walkTo(s.cols[s.cols.length-1],true); },700);
 }
 function subGo(d){ stopAuto(); cancelAnimationFrame(walkRaf); const s=DATA.scenarios[cur]; sub=Math.max(0,Math.min(s.cols.length-1,sub+d)); refreshSub(); }
@@ -1311,20 +1318,186 @@ function carouselTap(){
 }
 function fitFS(){ const f=$("#fsFrame"); const sc=Math.min((innerWidth-24)/1440,(innerHeight-24)/1024); f.style.transform=`translate(-50%,-50%) scale(${sc})`; }
 addEventListener("resize",()=>{ if($("#fs").classList.contains("open")) fitFS(); });
+const fsDemo = (() => {
+  const input = $("#fsDemoInput");
+  const cursor = $("#fsDemoCursor");
+  const frame = $("#fsFrame");
+  const sequences = new Map([
+    [3, [
+      {
+        screen: 0, route: "board", selector: '#main [data-task="rice"] [data-take="rice"]',
+        confirm: doc => doc.querySelector('#main [data-task="rice"]:not(.pend) .who b')?.textContent === "원인수",
+      },
+      {screen: 0, readyRoute: "board", selector: "#fsNext"},
+      {screen: 1, readyRoute: "expenses", selector: "#fsNext"},
+      {screen: 2, route: "cost", selector: '#main [data-go="cost-split"]', destination: "cost-split"},
+    ]],
+    [4, [
+      {screen: 0, route: "board-list", selector: '#main [data-pass="rice"]'},
+      {screen: 0, selector: "#fsNext"},
+      {screen: 1, route: "ext-helper", selector: '#main [data-req="0"]'},
+      {screen: 1, route: "ext-helper", selector: '#layer [data-act="sent"]'},
+      {screen: 1, selector: "#fsNext"},
+      {screen: 2, selector: "#fsClose"},
+    ]],
+    [5, [
+      {screen: 0, route: "ext-visits", selector: '#main [data-demo-target="pending-grocery-visit"]'},
+    ]],
+  ]);
+  let steps = [];
+  let isDemoMode = false;
+  let currentStep = 0;
+  let isAnimating = false;
+  let cursorPosition;
+  let animationFrame = 0;
+  let listeners;
+
+  function moveCursor(point){
+    cursorPosition = point;
+    // The attached SVG's index fingertip is 35% across its viewBox.
+    cursor.style.transform = `translate(${point.x}px,${point.y}px) translateX(-35%)`;
+  }
+
+  function targetCenter(target, inFrame){
+    if(!target.isConnected || target.disabled || !target.getClientRects().length) return null;
+    const rect = target.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    if(!inFrame) return {x, y};
+    if(!target.contains(target.ownerDocument.elementFromPoint(x, y))) return null;
+    const bounds = frame.getBoundingClientRect();
+    return {
+      x: bounds.left + x * bounds.width / frame.offsetWidth,
+      y: bounds.top + y * bounds.height / frame.offsetHeight,
+    };
+  }
+
+  function wait(){
+    cursor.classList.remove("pressed");
+    isAnimating = false;
+    animationFrame = 0;
+  }
+
+  function advance(event){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(!isDemoMode || !event.isTrusted || event.detail !== 1 || isAnimating) return;
+    const step = steps[currentStep];
+    if(!step || fsIdx !== step.screen) return;
+
+    const frameDoc = frame.contentDocument;
+    const readyRoute = step.route || step.readyRoute;
+    if(readyRoute && frameDoc?.querySelector("#main")?.dataset.route !== readyRoute) return;
+    const doc = step.route ? frameDoc : document;
+    const target = doc.querySelector(step.selector);
+    if(!target) return;
+
+    if(step.route) target.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});
+    const start = cursorPosition;
+    let startedAt;
+    let pressedAt;
+    isAnimating = true;
+
+    // Read the live bounds during movement and pressing so iframe scaling,
+    // resizing, and scrolling cannot leave the cursor on stale coordinates.
+    function animate(now){
+      const end = targetCenter(target, Boolean(step.route));
+      if(!end) return wait();
+      startedAt ??= now;
+      const progress = Math.min((now - startedAt) / 800, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      moveCursor({
+        x: start.x + (end.x - start.x) * eased,
+        y: start.y + (end.y - start.y) * eased,
+      });
+      if(progress === 1){
+        if(pressedAt === undefined){
+          pressedAt = now;
+          cursor.classList.add("pressed");
+        }
+        if(now - pressedAt >= 130){
+          // The original button handler runs outside the presenter input layer.
+          target.click();
+          if(step.destination){
+            if(frame.contentWindow.location.hash !== `#${step.destination}`) return wait();
+            frame.contentWindow.addEventListener("hashchange", () => {
+              if(doc.querySelector("#main")?.dataset.route !== step.destination) return wait();
+              fsGo(1, false);
+              finishStep();
+            }, {once: true, signal: listeners.signal});
+          } else {
+            if(step.confirm && !step.confirm(doc)) wait();
+            else finishStep();
+          }
+          return;
+        }
+      }
+      animationFrame = requestAnimationFrame(animate);
+    }
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  function finishStep(){
+    if(!isDemoMode) return;
+    currentStep++;
+    if(currentStep === steps.length) releaseInput();
+    else wait();
+  }
+
+  function start(scenario){
+    stop();
+    steps = sequences.get(scenario);
+    isDemoMode = true;
+    currentStep = 0;
+    input.hidden = false;
+    cursor.hidden = false;
+    moveCursor({x: innerWidth / 2, y: innerHeight / 2});
+    input.focus({preventScroll: true});
+    listeners = new AbortController();
+    const options = {signal: listeners.signal};
+    input.addEventListener("click", advance, options);
+    input.addEventListener("keydown", event => {
+      if(event.key === "Tab") event.preventDefault();
+    }, options);
+    window.addEventListener("pagehide", stop);
+  }
+
+  function releaseInput(){
+    listeners?.abort();
+    listeners = undefined;
+    cancelAnimationFrame(animationFrame);
+    wait();
+    isDemoMode = false;
+    input.hidden = true;
+    input.blur();
+  }
+
+  function stop(){
+    releaseInput();
+    cursor.hidden = true;
+    window.removeEventListener("pagehide", stop);
+  }
+
+  return {has: scenario => sequences.has(scenario), start, stop};
+})();
+
 function openFS(){
   const ui=curUi(); if(!ui.length) return;
-  fsIdx=uiIdx;
+  const scenario=DATA.scenarios[cur].n;
+  const hasDemo=fsDemo.has(scenario);
+  fsIdx=hasDemo?0:uiIdx;
   $("#fsDots").innerHTML=ui.map((u,i)=>`<i class="${i===fsIdx?"on":""}"></i>`).join("");
   $("#fsLabel").textContent=ui[fsIdx].label;
   $("#fsFrame").src=`proto.html#${ui[fsIdx].route}`;
   $("#fsPrev").disabled=fsIdx===0; $("#fsNext").disabled=fsIdx===ui.length-1;
   $("#fs").classList.add("open"); fitFS();
   document.body.style.overflow="hidden";
+  if(hasDemo) fsDemo.start(scenario);
 }
-function fsGo(step){
+function fsGo(step, navigateFrame=true){
   const ui=curUi(); if(!ui.length) return;
   fsIdx=Math.max(0,Math.min(ui.length-1,fsIdx+step));
-  $("#fsFrame").src=`proto.html#${ui[fsIdx].route}`;
+  if(navigateFrame) $("#fsFrame").src=`proto.html#${ui[fsIdx].route}`;
   $("#fsDots").querySelectorAll("i").forEach((d,i)=>d.classList.toggle("on",i===fsIdx));
   $("#fsLabel").textContent=ui[fsIdx].label;
   $("#fsPrev").disabled=fsIdx===0; $("#fsNext").disabled=fsIdx===ui.length-1;
@@ -1334,7 +1507,7 @@ function fsGo(step){
     car.querySelectorAll("#cDots i").forEach((d,i)=>d.classList.toggle("on",i===fsIdx));
     $("#cLabel").textContent=ui[fsIdx].label; }
 }
-function closeFS(){ $("#fs").classList.remove("open"); $("#fsFrame").src="about:blank"; document.body.style.overflow=$("#sheet").classList.contains("open")?"hidden":""; }
+function closeFS(){ fsDemo.stop(); $("#fs").classList.remove("open"); $("#fsFrame").src="about:blank"; document.body.style.overflow=$("#sheet").classList.contains("open")?"hidden":""; }
 $("#fsClose").onclick=(e)=>{e.stopPropagation();closeFS(); if($("#sheet").classList.contains("open")) closeSheet(); const y=window.__retY; setTimeout(()=>{ if(typeof y==="number") window.scrollTo({top:y,behavior:"instant"}); else { const z=document.getElementById("ppZoom"); if(z) z.scrollIntoView({behavior:"instant",block:"start"}); } },60);};
 document.addEventListener("click",e=>{ if(e.target.closest(".hot")&&!document.getElementById("sheet").classList.contains("open")) window.__retY=window.scrollY; },true);
 $("#fsPrev").onclick=()=>fsGo(-1);
@@ -1356,6 +1529,7 @@ function fromHash(){
   const target=(m && DATA.scenarios[m[1]-1]) ? +m[1]-1 : null;
   const sheet=$("#sheet");
   const wasOpen=sheet.classList.contains("open");
+  if(target!==cur && fsDemo.has(DATA.scenarios[cur].n) && $("#fs").classList.contains("open")) closeFS();
   if(target===null){
     sheet.classList.remove("open"); sheet.setAttribute("aria-hidden","true");
     document.body.style.overflow="";
