@@ -1331,7 +1331,7 @@ const fsDemo = (() => {
       {screen: 0, readyRoute: "board", selector: "#fsNext"},
       {screen: 1, readyRoute: "expenses", selector: "#fsNext"},
       {screen: 2, route: "cost", selector: '#main [data-go="cost-split"]', destination: "cost-split"},
-      {screen: 3, readyRoute: "cost-split", selector: "#fsClose"},
+      {screen: 3, selector: "#fsClose"},
     ]],
     [4, [
       {screen: 0, route: "board-list", selector: '#main [data-pass="rice"]'},
@@ -1343,7 +1343,7 @@ const fsDemo = (() => {
     ]],
     [5, [
       {screen: 0, route: "ext-visits", selector: '#main [data-demo-target="pending-grocery-visit"]'},
-      {screen: 0, readyRoute: "ext-visits", selector: "#fsClose"},
+      {screen: 0, selector: "#fsClose"},
     ]],
   ]);
   let steps = [];
@@ -1510,8 +1510,25 @@ function fsGo(step, navigateFrame=true){
     $("#cLabel").textContent=ui[fsIdx].label; }
 }
 function closeFS(){ fsDemo.stop(); $("#fs").classList.remove("open"); $("#fsFrame").src="about:blank"; document.body.style.overflow=$("#sheet").classList.contains("open")?"hidden":""; }
-$("#fsClose").onclick=(e)=>{e.stopPropagation();closeFS(); if($("#sheet").classList.contains("open")) closeSheet(); const y=window.__retY; setTimeout(()=>{ if(typeof y==="number") window.scrollTo({top:y,behavior:"instant"}); else { const z=document.getElementById("ppZoom"); if(z) z.scrollIntoView({behavior:"instant",block:"start"}); } },60);};
-document.addEventListener("click",e=>{ if(e.target.closest(".hot")&&!document.getElementById("sheet").classList.contains("open")) window.__retY=window.scrollY; },true);
+let panelReturnButton;
+$("#fsClose").onclick=(event)=>{
+  event.stopPropagation();
+  closeFS();
+  closeSheet();
+  const button=panelReturnButton;
+  panelReturnButton=null;
+  requestAnimationFrame(()=>{
+    if(button?.isConnected){
+      button.scrollIntoView({block:"center", inline:"nearest", behavior:"instant"});
+    } else {
+      $("#ppZoom").scrollIntoView({block:"start", behavior:"instant"});
+    }
+  });
+};
+document.addEventListener("click",event=>{
+  if($("#sheet").classList.contains("open")) return;
+  panelReturnButton=event.target.closest("#panel .hot, #zoomPanel .hot");
+},true);
 $("#fsPrev").onclick=()=>fsGo(-1);
 $("#fsNext").onclick=()=>fsGo(1);
 function go(i){ if(DATA.scenarios[i]) location.hash=`s${i+1}`; }
