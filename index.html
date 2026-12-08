@@ -1331,6 +1331,7 @@ const fsDemo = (() => {
       {screen: 0, readyRoute: "board", selector: "#fsNext"},
       {screen: 1, readyRoute: "expenses", selector: "#fsNext"},
       {screen: 2, route: "cost", selector: '#main [data-go="cost-split"]', destination: "cost-split"},
+      {screen: 3, readyRoute: "cost-split", selector: "#fsClose"},
     ]],
     [4, [
       {screen: 0, route: "board-list", selector: '#main [data-pass="rice"]'},
@@ -1342,6 +1343,7 @@ const fsDemo = (() => {
     ]],
     [5, [
       {screen: 0, route: "ext-visits", selector: '#main [data-demo-target="pending-grocery-visit"]'},
+      {screen: 0, readyRoute: "ext-visits", selector: "#fsClose"},
     ]],
   ]);
   let steps = [];
