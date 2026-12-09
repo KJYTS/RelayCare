@@ -29,6 +29,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hot,.panel-laptop{position:absolute;border-radius:12px;outline:2px solid transparent;transition:outline-color .2s,background .2s}
 .hot:hover,.hot:focus-visible,.panel-laptop:hover,.panel-laptop:focus-visible{outline-color:var(--accent);background:rgba(232,131,58,.12)}
 .panel-laptop{left:81.5%;top:27.1%;width:17.7%;height:8.3%;z-index:1}
+html:has(#laptopViewer[open]){overflow:hidden}
+#laptopViewer{position:fixed;inset:0;width:min(94vw,1440px);height:88dvh;max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #20140f45;overflow:hidden}
+#laptopViewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#laptopViewer.expanded{width:100vw;height:100dvh;border-radius:0}
+#laptopViewer::backdrop{background:#20140fa0}
+.laptop-viewer-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.laptop-viewer-bar strong{margin-right:auto}
+.laptop-viewer-bar button{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 12px;white-space:nowrap}
+.laptop-viewer-bar button:hover{background:#ffebd8}
+#laptopFrame{display:block;width:100%;height:100%;border:0}
+
 .hot i{position:absolute;left:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-weight:700;font-size:14px;display:grid;place-items:center;animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,131,58,.55)}70%{box-shadow:0 0 0 12px rgba(232,131,58,0)}100%{box-shadow:0 0 0 0 rgba(232,131,58,0)}}
 .hint{font-size:12px;color:var(--ink3);text-align:center;margin:12px 0 26px}
@@ -695,13 +706,13 @@ html{scroll-snap-type:y proximity}
 <main class="home">
   <div class="brand"><b>RelayCare</b><span>Relay the Care, Keep Their Rhythm</span></div>
   <p class="lead">판넬 속 번호를 누르면 시나리오별 고객 여정지도와 서비스 블루프린트를 볼 수 있어요.</p>
-  <div class="panel" id="panel"><img src="img/panel.jpg" alt="RelayCare 판넬"><a class="panel-laptop" href="panel-laptop.html" target="_blank" rel="noopener" aria-label="노트북에서 안부보드 열기 (새 탭)"></a></div>
+  <div class="panel" id="panel"><img src="img/panel.jpg" alt="RelayCare 판넬"><a class="panel-laptop" href="panel-laptop.html" aria-haspopup="dialog" aria-controls="laptopViewer" aria-label="노트북에서 안부보드 열기"></a></div>
   <p class="hint">판넬의 ①~⑤ 또는 아래 목록을 눌러보세요</p>
   <div class="list" id="list"></div>
   <p class="foot">서비스플랫폼디자인 T6 · RelayCare</p>
 </main>
 </section>
-<section class="pp-zoom" id="ppZoom"><div class="zp" id="zoomPanel"><img src="img/panel.jpg" alt="RelayCare 판넬 확대" width="1800" height="2547" loading="lazy"><a class="panel-laptop" href="panel-laptop.html" target="_blank" rel="noopener" aria-label="노트북에서 안부보드 열기 (새 탭)"></a></div></section>
+<section class="pp-zoom" id="ppZoom"><div class="zp" id="zoomPanel"><img src="img/panel.jpg" alt="RelayCare 판넬 확대" width="1800" height="2547" loading="lazy"><a class="panel-laptop" href="panel-laptop.html" aria-haspopup="dialog" aria-controls="laptopViewer" aria-label="노트북에서 안부보드 열기"></a></div></section>
 <section class="sl" data-i="12" data-id="6882" style="background:rgb(255,252,249)"><div class="fr"><div class="st"><img class="bg" src="base/6882.jpg" alt="" width="1920" height="1080" loading="lazy"><div class="ly rv" data-b="301,39,1318,130" style="left:301px;top:39px;width:1318px;height:130px;background-image:url(bg3/6882.jpg);background-position:-301px -39px"></div><div class="ly rv" data-b="121,489,286,200" style="left:121px;top:489px;width:286px;height:200px;background-image:url(bg3/6882.jpg);background-position:-121px -489px"></div><div class="ly rv" data-b="121,271,286,200" style="left:121px;top:271px;width:286px;height:200px;background-image:url(bg3/6882.jpg);background-position:-121px -271px"></div><div class="ly rv" data-b="1231,262,68,68" style="left:1231px;top:262px;width:68px;height:68px;background-image:url(bg3/6882.jpg);background-position:-1231px -262px"></div><div class="ly rv" data-b="1231,348,568,30" style="left:1231px;top:348px;width:568px;height:30px;background-image:url(bg3/6882.jpg);background-position:-1231px -348px"></div><div class="ly rv" data-b="1231,362,68,68" style="left:1231px;top:362px;width:68px;height:68px;background-image:url(bg3/6882.jpg);background-position:-1231px -362px"></div><div class="ly rv" data-b="1231,448,568,30" style="left:1231px;top:448px;width:568px;height:30px;background-image:url(bg3/6882.jpg);background-position:-1231px -448px"></div><div class="ly rv" data-b="1231,462,68,68" style="left:1231px;top:462px;width:68px;height:68px;background-image:url(bg3/6882.jpg);background-position:-1231px -462px"></div><div class="ly rv" data-b="1231,548,568,30" style="left:1231px;top:548px;width:568px;height:30px;background-image:url(bg3/6882.jpg);background-position:-1231px -548px"></div><div class="ly rv" data-b="1231,562,68,68" style="left:1231px;top:562px;width:68px;height:68px;background-image:url(bg3/6882.jpg);background-position:-1231px -562px"></div><div class="ly rv" data-b="1231,648,568,30" style="left:1231px;top:648px;width:568px;height:30px;background-image:url(bg3/6882.jpg);background-position:-1231px -648px"></div><div class="ly rv" data-b="1231,662,68,68" style="left:1231px;top:662px;width:68px;height:68px;background-image:url(bg3/6882.jpg);background-position:-1231px -662px"></div><div class="ly rv" data-b="121,767,1708,193" style="left:121px;top:767px;width:1708px;height:193px;background-image:url(bg3/6882.jpg);background-position:-121px -767px"></div><div class="ly rv" data-b="421,271,748,418" style="left:421px;top:271px;width:748px;height:418px;background-image:url(bg3/6882.jpg);background-position:-421px -271px"></div></div></div></section>
 <section class="sl" id="kit-workflows" data-i="13" data-id="6939" style="background:rgb(255,252,249)"><div class="fr"><div class="st"><img class="bg" src="base/6939.jpg" alt="" width="1920" height="1080" loading="lazy"><div class="ly rv" data-b="121,438,285,199" style="left:121px;top:438px;width:285px;height:199px;background-image:url(bg3/6939.jpg);background-position:-121px -438px"></div><div class="ly rv" data-b="121,220,285,199" style="left:121px;top:220px;width:285px;height:199px;background-image:url(bg3/6939.jpg);background-position:-121px -220px"></div><div class="ly rv" data-b="123,657,1080,157" style="left:123px;top:657px;width:1080px;height:157px;background-image:url(bg3/6939.jpg);background-position:-123px -657px"></div><div class="ly rv" data-b="301,39,1318,130" style="left:301px;top:39px;width:1318px;height:130px;background-image:url(bg3/6939.jpg);background-position:-301px -39px"></div><div class="ly rv" data-b="1231,228,63,63" style="left:1231px;top:228px;width:63px;height:63px;background-image:url(bg3/6939.jpg);background-position:-1231px -228px"></div><div class="ly rv" data-b="1231,290,473,30" style="left:1231px;top:290px;width:473px;height:30px;background-image:url(bg3/6939.jpg);background-position:-1231px -290px"></div><div class="ly rv" data-b="1231,312,63,63" style="left:1231px;top:312px;width:63px;height:63px;background-image:url(bg3/6939.jpg);background-position:-1231px -312px"></div><div class="ly rv" data-b="1231,375,473,30" style="left:1231px;top:375px;width:473px;height:30px;background-image:url(bg3/6939.jpg);background-position:-1231px -375px"></div><div class="ly rv" data-b="1231,396,63,63" style="left:1231px;top:396px;width:63px;height:63px;background-image:url(bg3/6939.jpg);background-position:-1231px -396px"></div><div class="ly rv" data-b="1231,459,473,30" style="left:1231px;top:459px;width:473px;height:30px;background-image:url(bg3/6939.jpg);background-position:-1231px -459px"></div><div class="ly rv" data-b="1231,481,63,63" style="left:1231px;top:481px;width:63px;height:63px;background-image:url(bg3/6939.jpg);background-position:-1231px -481px"></div><div class="ly rv" data-b="1231,543,473,30" style="left:1231px;top:543px;width:473px;height:30px;background-image:url(bg3/6939.jpg);background-position:-1231px -543px"></div><div class="ly rv" data-b="1231,565,63,63" style="left:1231px;top:565px;width:63px;height:63px;background-image:url(bg3/6939.jpg);background-position:-1231px -565px"></div><div class="ly rv" data-b="1231,627,473,30" style="left:1231px;top:627px;width:473px;height:30px;background-image:url(bg3/6939.jpg);background-position:-1231px -627px"></div><div class="ly rv" data-b="1231,649,63,63" style="left:1231px;top:649px;width:63px;height:63px;background-image:url(bg3/6939.jpg);background-position:-1231px -649px"></div><div class="ly rv" data-b="1231,712,473,30" style="left:1231px;top:712px;width:473px;height:30px;background-image:url(bg3/6939.jpg);background-position:-1231px -712px"></div><div class="ly rv" data-b="1231,733,63,63" style="left:1231px;top:733px;width:63px;height:63px;background-image:url(bg3/6939.jpg);background-position:-1231px -733px"></div><div class="ly rv" data-b="421,220,767,417" style="left:421px;top:220px;width:767px;height:417px;background-image:url(bg3/6939.jpg);background-position:-421px -220px"></div><div class="ly rv" data-b="121,827,1080,157" style="left:121px;top:827px;width:1080px;height:157px;background-image:url(bg3/6939.jpg);background-position:-121px -827px"></div></div></div></section>
 <section class="sl" data-i="14" data-id="7029" style="background:rgb(255,252,249)"><div class="fr"><div class="st"><img class="bg" src="base/7029.jpg" alt="" width="1920" height="1080" loading="lazy"><div class="ly rv" data-b="301,39,1318,130" style="left:301px;top:39px;width:1318px;height:130px;background-image:url(bg3/7029.jpg);background-position:-301px -39px"></div><div class="ly rv" data-b="120,300,1640,240" style="left:120px;top:300px;width:1640px;height:240px;background-image:url(bg3/7029.jpg);background-position:-120px -300px"></div><div class="ly rv" data-b="96,682,568,284" style="left:96px;top:682px;width:568px;height:284px;background-image:url(bg3/7029.jpg);background-position:-96px -682px"></div><div class="ly rv" data-b="676,682,568,284" style="left:676px;top:682px;width:568px;height:284px;background-image:url(bg3/7029.jpg);background-position:-676px -682px"></div><div class="ly rv" data-b="1256,682,568,284" style="left:1256px;top:682px;width:568px;height:284px;background-image:url(bg3/7029.jpg);background-position:-1256px -682px"></div><div class="ly rv" data-b="96,628,257,62" style="left:96px;top:628px;width:257px;height:62px;background-image:url(bg3/7029.jpg);background-position:-96px -628px"></div></div></div></section>
@@ -1837,6 +1848,36 @@ fromHash();
  }
 })();
 
+</script>
+<dialog id="laptopViewer" aria-labelledby="laptopTitle">
+  <header class="laptop-viewer-bar">
+    <strong id="laptopTitle">안부보드</strong>
+    <button type="button" id="laptopExpand" aria-pressed="false">⤢ 크게 보기</button>
+    <form method="dialog"><button aria-label="안부보드 닫기">✕</button></form>
+  </header>
+  <iframe id="laptopFrame" title="안부보드 프로토타입"></iframe>
+</dialog>
+<script>
+(() => {
+  const viewer=document.getElementById('laptopViewer');
+  const frame=document.getElementById('laptopFrame');
+  const expand=document.getElementById('laptopExpand');
+  function setExpanded(expanded){
+    viewer.classList.toggle('expanded',expanded);
+    expand.setAttribute('aria-pressed',String(expanded));
+    expand.textContent=expanded?'⤡ 원래 크기':'⤢ 크게 보기';
+  }
+  document.querySelectorAll('.panel-laptop').forEach(link=>{
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if(!frame.hasAttribute('src')) frame.src=link.href;
+      viewer.showModal();
+    });
+  });
+  expand.addEventListener('click',()=>setExpanded(!viewer.classList.contains('expanded')));
+  viewer.addEventListener('close',()=>setExpanded(false));
+})();
 </script>
 </body>
 </html>
