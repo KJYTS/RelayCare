@@ -74,7 +74,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .carousel .cdots i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.25)}
 .carousel .cdots i.on{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .carousel .clabel{position:absolute;top:12px;left:14px;color:#fff;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:99px;z-index:2;pointer-events:none}
-.carousel .cexpand{position:absolute;top:12px;right:14px;color:#fff;font-size:11px;background:rgba(0,0,0,.55);padding:7px 12px;border-radius:99px;z-index:3;cursor:pointer}
+.carousel .cexpand{position:absolute;top:12px;right:14px;display:flex;gap:6px;z-index:3;font-size:11px}
+.cexpand button,.fs-demo-back{color:#fff;background:rgba(0,0,0,.68);padding:7px 12px;border-radius:99px}
+.cexpand button:first-child{background:#7a4532}
+.cexpand button:focus-visible,.fs-demo-back:focus-visible{outline:2px solid #ffbe72;outline-offset:2px}
+.fs-demo-back{position:absolute;top:66px;right:14px;z-index:6;font-size:13px}
+.fs-demo-back:disabled{opacity:.55;cursor:default}
 .fs{position:fixed;inset:0;background:#000;z-index:50;display:none}
 .fs.open{display:block}
 .fs iframe{position:absolute;inset:0;top:52px;width:100%;height:calc(100% - 52px);border:0;background:#fff}
@@ -239,7 +244,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .fs .fsctl .fsclose{background:#fff;color:#1B1512;font-weight:700}
 .fs .cdots{bottom:12px}
 #fsDemoInput{position:absolute;inset:0;z-index:4;cursor:none;touch-action:none}
-#fsDemoCursor{position:absolute;top:0;left:0;z-index:5;width:34px;pointer-events:none}
+#fsDemoInput:not([hidden]) ~ .fsctl{z-index:5;pointer-events:none}
+#fsDemoInput:not([hidden]) ~ .fsctl .fsclose{pointer-events:auto}
+#fsDemoCursor{position:absolute;top:0;left:0;z-index:7;width:34px;pointer-events:none}
 #fsDemoCursor img{display:block;width:100%;transform-origin:3.15px 3.65px}
 #fsDemoCursor.pressed img{animation:demo-press 130ms ease-in-out}
 @keyframes demo-press{50%{transform:scale(.8)}}
@@ -988,6 +995,7 @@ html{scroll-snap-type:y proximity}
 
 <div class="fs" id="fs">
   <div id="fsDemoInput" tabindex="-1" hidden></div>
+  <button class="fs-demo-back" id="fsDemoBack" title="왼쪽 화살표 키" hidden>↶ 한 단계 뒤로</button>
   <div id="fsDemoCursor" aria-hidden="true" hidden><img src="img/presenter-cursor.svg?v=2" alt=""></div>
   <div class="fsstage"><iframe id="fsFrame" title="UI 프로토타입 전체화면"></iframe></div>
   <div class="fsctl">
@@ -1211,7 +1219,9 @@ function view(s,i){
     <div class="sec"><h2>UI 프로토타입</h2><span class="en">UI PROTOTYPE</span></div>
     <div class="carousel" id="carousel">
       <span class="clabel" id="cLabel">${esc(s.ui[0].label)}</span>
-      <span class="cexpand" onclick="event.stopPropagation();openFS()">⤢ 전체화면으로 조작하기</span>
+      <div class="cexpand">
+        ${fsDemo.has(s.n)?'<button type="button" onclick="openFS(true)">시나리오 체험</button><button type="button" onclick="openFS()">직접 체험</button>':'<button type="button" onclick="openFS()">⤢ 전체화면으로 조작하기</button>'}
+      </div>
       <div class="ctap" onclick="carouselTap()"></div>
       <iframe id="carFrame" src="proto.html#${esc(s.ui[0].route)}" loading="lazy" title="UI 프로토타입"></iframe>
       <div class="cdots" id="cDots">${s.ui.map((u,k)=>`<i class="${k===0?"on":""}"></i>`).join("")}</div>
@@ -1324,6 +1334,7 @@ addEventListener("resize",()=>{ if($("#fs").classList.contains("open")) fitFS();
 const fsDemo = (() => {
   const input = $("#fsDemoInput");
   const cursor = $("#fsDemoCursor");
+  const back = $("#fsDemoBack");
   const frame = $("#fsFrame");
   const sequences = new Map([
     [3, [
@@ -1356,11 +1367,20 @@ const fsDemo = (() => {
   let cursorPosition;
   let animationFrame = 0;
   let listeners;
+  let checkpoints = [];
 
   function moveCursor(point){
     cursorPosition = point;
     // Align the arrow tip (351, 279 in the SVG) with the button center.
     cursor.style.transform = `translate(${point.x}px,${point.y}px) translate(-3.15px,-3.65px)`;
+  }
+
+  function moveBetween(start, end, progress){
+    const eased = progress * progress * (3 - 2 * progress);
+    moveCursor({
+      x: start.x + (end.x - start.x) * eased,
+      y: start.y + (end.y - start.y) * eased,
+    });
   }
 
   function targetCenter(target, inFrame){
@@ -1381,6 +1401,7 @@ const fsDemo = (() => {
     cursor.classList.remove("pressed");
     isAnimating = false;
     animationFrame = 0;
+    back.disabled = checkpoints.length === 0;
   }
 
   function advance(event){
@@ -1391,17 +1412,20 @@ const fsDemo = (() => {
     if(!step || fsIdx !== step.screen) return;
 
     const frameDoc = frame.contentDocument;
-    const readyRoute = step.route || step.readyRoute;
+    const readyRoute = step.route || step.readyRoute || curUi()[fsIdx].route;
     if(readyRoute && frameDoc?.querySelector("#main")?.dataset.route !== readyRoute) return;
     const doc = step.route ? frameDoc : document;
     const target = doc.querySelector(step.selector);
-    if(!target) return;
+    const prototype = frame.contentWindow?.presenterState;
+    if(!target || !prototype) return;
+    const checkpoint = {screen: fsIdx, cursor: cursorPosition, prototype: prototype.capture()};
 
     if(step.route) target.scrollIntoView({block: "nearest", inline: "nearest", behavior: "instant"});
     const start = cursorPosition;
     let startedAt;
     let pressedAt;
     isAnimating = true;
+    back.disabled = true;
 
     // Read the live bounds during movement and pressing so iframe scaling,
     // resizing, and scrolling cannot leave the cursor on stale coordinates.
@@ -1410,11 +1434,7 @@ const fsDemo = (() => {
       if(!end) return wait();
       startedAt ??= now;
       const progress = Math.min((now - startedAt) / 800, 1);
-      const eased = progress * progress * (3 - 2 * progress);
-      moveCursor({
-        x: start.x + (end.x - start.x) * eased,
-        y: start.y + (end.y - start.y) * eased,
-      });
+      moveBetween(start, end, progress);
       if(progress === 1){
         if(pressedAt === undefined){
           pressedAt = now;
@@ -1428,11 +1448,11 @@ const fsDemo = (() => {
             frame.contentWindow.addEventListener("hashchange", () => {
               if(doc.querySelector("#main")?.dataset.route !== step.destination) return wait();
               fsGo(1, false);
-              finishStep();
+              finishStep(checkpoint);
             }, {once: true, signal: listeners.signal});
           } else {
             if(step.confirm && !step.confirm(doc)) wait();
-            else finishStep();
+            else finishStep(checkpoint);
           }
           return;
         }
@@ -1442,11 +1462,35 @@ const fsDemo = (() => {
     animationFrame = requestAnimationFrame(animate);
   }
 
-  function finishStep(){
+  function finishStep(checkpoint){
     if(!isDemoMode) return;
+    checkpoints.push(checkpoint);
     currentStep++;
     if(currentStep === steps.length) releaseInput();
     else wait();
+  }
+
+  function goBack(){
+    if(!isDemoMode || isAnimating || !checkpoints.length) return;
+    const prototype = frame.contentWindow?.presenterState;
+    if(!prototype) return;
+    const checkpoint = checkpoints.pop();
+    prototype.restore(checkpoint.prototype);
+    fsGo(checkpoint.screen - fsIdx, false);
+    currentStep--;
+    const start = cursorPosition;
+    let startedAt;
+    isAnimating = true;
+    back.disabled = true;
+    input.focus({preventScroll: true});
+    function rewind(now){
+      startedAt ??= now;
+      const progress = Math.min((now - startedAt) / 600, 1);
+      moveBetween(start, checkpoint.cursor, progress);
+      if(progress === 1) wait();
+      else animationFrame = requestAnimationFrame(rewind);
+    }
+    animationFrame = requestAnimationFrame(rewind);
   }
 
   function start(scenario){
@@ -1455,14 +1499,27 @@ const fsDemo = (() => {
     isDemoMode = true;
     currentStep = 0;
     input.hidden = false;
+    back.hidden = false;
+    back.disabled = true;
     cursor.hidden = false;
     moveCursor({x: innerWidth / 2, y: innerHeight / 2});
     input.focus({preventScroll: true});
     listeners = new AbortController();
     const options = {signal: listeners.signal};
     input.addEventListener("click", advance, options);
-    input.addEventListener("keydown", event => {
-      if(event.key === "Tab") event.preventDefault();
+    back.addEventListener("click", goBack, options);
+    $("#fs").addEventListener("keydown", event => {
+      if(event.key === "ArrowLeft"){
+        event.preventDefault();
+        if(!event.repeat) goBack();
+      }
+      if(event.key === "Tab"){
+        event.preventDefault();
+        const controls = back.disabled ? [input, $("#fsClose")] : [input, back, $("#fsClose")];
+        const offset = event.shiftKey ? -1 : 1;
+        const index = controls.indexOf(document.activeElement);
+        controls[(index + offset + controls.length) % controls.length].focus({preventScroll:true});
+      }
     }, options);
     window.addEventListener("pagehide", stop);
   }
@@ -1474,6 +1531,8 @@ const fsDemo = (() => {
     wait();
     isDemoMode = false;
     input.hidden = true;
+    back.hidden = true;
+    checkpoints = [];
     input.blur();
   }
 
@@ -1486,10 +1545,10 @@ const fsDemo = (() => {
   return {has: scenario => sequences.has(scenario), start, stop};
 })();
 
-function openFS(){
+function openFS(guided=false){
   const ui=curUi(); if(!ui.length) return;
   const scenario=DATA.scenarios[cur].n;
-  const hasDemo=fsDemo.has(scenario);
+  const hasDemo=guided && fsDemo.has(scenario);
   fsIdx=hasDemo?0:uiIdx;
   $("#fsDots").innerHTML=ui.map((u,i)=>`<i class="${i===fsIdx?"on":""}"></i>`).join("");
   $("#fsLabel").textContent=ui[fsIdx].label;
@@ -1517,6 +1576,10 @@ let panelReturnButton;
 $("#fsClose").onclick=(event)=>{
   event.stopPropagation();
   closeFS();
+  if(event.isTrusted){
+    $("#carousel .cexpand button")?.focus({preventScroll:true});
+    return;
+  }
   closeSheet();
   const button=panelReturnButton;
   panelReturnButton=null;

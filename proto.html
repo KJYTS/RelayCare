@@ -695,6 +695,36 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){ e.preventDefault(); e.target.click(); } });
 document.addEventListener('input',e=>{ if(e.target.dataset.ratio){ const v=[...document.querySelectorAll('[data-ratio]')].map(i=>+i.value||0); const s=v.reduce((a,b)=>a+b,0); $('#rbar').innerHTML=v.map((x,i)=>`<i style="width:${x}%;background:${Object.values(PC)[i]}"></i>`).join(''); const r=$('#rsum'); r.textContent=s===100?'합계 100% · 정산 화면에서 달마다 바꿀 수 있어요':'합계 '+s+'% · 100%가 되도록 맞춰 주세요'; r.style.color=s===100?'':'var(--red)'; } });
 $('#ov').onclick=close;
+// Scripted detail panels use delegated handlers, so restoring their markup
+// restores the same controls without replaying any presenter actions.
+window.presenterState={
+ capture(){
+  const layer=$('#layer');
+  return {
+   route:location.hash,
+   state:structuredClone(S),
+   tasks:structuredClone(T),
+   detail:layer.innerHTML,
+   detailScroll:layer.querySelector('.pbody')?.scrollTop ?? 0,
+   scroll:window.scrollY,
+  };
+ },
+ restore(checkpoint){
+  history.replaceState(null,'',checkpoint.route || '#board');
+  Object.assign(S,checkpoint.state);
+  T.splice(0,T.length,...checkpoint.tasks);
+  clearTimeout(toast.t);
+  $('#toast').replaceChildren();
+  close();
+  render();
+  const layer=$('#layer');
+  layer.innerHTML=checkpoint.detail;
+  $('#ov').classList.toggle('show',Boolean(checkpoint.detail));
+  const body=layer.querySelector('.pbody');
+  if(body) body.scrollTop=checkpoint.detailScroll;
+  window.scrollTo(0,checkpoint.scroll);
+ },
+};
 window.addEventListener('hashchange',render);
 const sbw=Math.max(0,innerWidth-document.documentElement.clientWidth);
 function fit(){ const z=Math.max(.22,(innerWidth-sbw)/1440); const r=document.documentElement; r.style.zoom=z; r.style.setProperty('--vh',(innerHeight/z)+'px'); }
