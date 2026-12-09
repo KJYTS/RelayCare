@@ -288,6 +288,24 @@ html:has(#laptopViewer[open]){overflow:hidden}
 body{background:#FFFCF8}
 .pp-prog{position:fixed;left:0;top:0;height:3px;width:0;z-index:20;background:linear-gradient(90deg,#FFA88A,#FFDA70)}
 html{scroll-snap-type:y proximity}
+.presentation-end{container-type:inline-size;position:relative;display:grid;place-items:center;min-height:100svh;scroll-snap-align:start;background:linear-gradient(145deg,#fdf1eb 0%,#fbe1d6 88%);color:#080605}
+.presentation-end h2{margin:0;font-size:6.45cqw;font-weight:750;line-height:1.06;letter-spacing:-.035em;text-align:center}
+.presentation-end-links{position:absolute;right:8%;bottom:6.5%;display:grid;gap:2.7cqw}
+.presentation-end-link{display:grid;grid-template-columns:minmax(0,1fr) 5.65cqw;column-gap:2.2cqw;align-items:center;color:#6b392c;text-decoration:none}
+.presentation-end-link strong{display:block;font-size:2.03cqw;font-weight:650;line-height:1.25}
+.presentation-end-link span span{display:block;margin-top:.7cqw;font-size:1.55cqw;color:#a34a32;text-decoration:underline;text-underline-offset:.13em}
+.presentation-end-link img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:.42cqw}
+.presentation-end-link:focus-visible{outline:2px solid #a34a32;outline-offset:6px;border-radius:4px}
+@media(max-width:680px), (min-aspect-ratio:21/9){
+ .presentation-end{grid-template-rows:1fr auto;padding:24px;gap:20px}
+ .presentation-end h2{font-size:clamp(38px,8vw,96px)}
+ .presentation-end-links{position:static;justify-self:end;gap:16px}
+ .presentation-end-link{grid-template-columns:minmax(0,1fr) 70px;gap:18px}
+ .presentation-end-link strong{font-size:clamp(16px,3vw,25px)}
+ .presentation-end-link span span{margin-top:5px;font-size:16px}
+ .presentation-end-link img{border-radius:7px}
+}
+
 .sl{position:relative;width:100%;height:100vh;height:100svh;overflow:hidden;background:#FFFCF8;display:grid;place-items:center;scroll-snap-align:start;scroll-snap-stop:normal}
 .fr{position:relative;width:calc(1920px * var(--k,.5));height:calc(1080px * var(--k,.5));overflow:hidden;flex:none}
 .sl.cv .fr{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(1920px * var(--kc,.5));height:calc(1080px * var(--kc,.5))}
@@ -728,6 +746,20 @@ html{scroll-snap-type:y proximity}
 <section class="sl" data-i="24" data-id="8707" style="background:rgb(255,252,249)"><div class="fr"><div class="st"><img class="bg" src="base/8707.jpg" alt="" width="1920" height="1080" loading="lazy"><div class="ly rv" data-b="144,422,528,216" style="left:144px;top:422px;width:528px;height:216px;background-image:url(bg3/8707.jpg);background-position:-144px -422px"></div><div class="ly rv" data-b="1284,422,528,216" style="left:1284px;top:422px;width:528px;height:216px;background-image:url(bg3/8707.jpg);background-position:-1284px -422px"></div><div class="ly rv" data-b="668,308,29,631" style="left:668px;top:308px;width:29px;height:631px;background-image:url(bg3/8707.jpg);background-position:-668px -308px"></div><div class="ly rv" data-b="1238,308,29,631" style="left:1238px;top:308px;width:29px;height:631px;background-image:url(bg3/8707.jpg);background-position:-1238px -308px"></div><div class="ck rv" style="left:728px;top:436px;width:500px;height:225px"><p class="ck-h">필요한 것</p><ul><li><i></i>쌀 10kg (늘 드시던 이천쌀)</li><li><i></i>계란 한 판</li><li><i></i>두부 2모</li></ul><p class="ck-h ck-d">이미 된 것</p><ul class="dn"><li><i></i>세제 (12/1 원인수)</li><li><i></i>화장지 (11/28 원하은)</li></ul></div></div></div></section>
 <section class="sl" data-i="25" data-id="8775" style="background:rgb(255,252,249)"><div class="fr"><div class="st"><img class="bg" src="base/8775.jpg" alt="" width="1920" height="1080" loading="lazy"><div class="ly rv" data-b="106,156,568,98" style="left:106px;top:156px;width:568px;height:98px;background-image:url(bg3/8775.jpg);background-position:-106px -156px"></div><div class="ly rv" data-b="676,156,568,98" style="left:676px;top:156px;width:568px;height:98px;background-image:url(bg3/8775.jpg);background-position:-676px -156px"></div><div class="ly rv" data-b="1246,156,568,98" style="left:1246px;top:156px;width:568px;height:98px;background-image:url(bg3/8775.jpg);background-position:-1246px -156px"></div><div class="ly rv" data-b="106,256,568,718" style="left:106px;top:256px;width:568px;height:718px;background-image:url(bg3/8775.jpg);background-position:-106px -256px"></div><div class="ly rv" data-b="676,256,568,718" style="left:676px;top:256px;width:568px;height:718px;background-image:url(bg3/8775.jpg);background-position:-676px -256px"></div><div class="ly rv" data-b="1246,256,568,718" style="left:1246px;top:256px;width:568px;height:718px;background-image:url(bg3/8775.jpg);background-position:-1246px -256px"></div><div class="ly rv" data-b="301,39,1318,130" style="left:301px;top:39px;width:1318px;height:130px;background-image:url(bg3/8775.jpg);background-position:-301px -39px"></div></div></div></section>
 <section class="sl" data-i="26" data-id="8824" style="background:rgb(255,252,249)"><div class="fr"><div class="st"><img class="bg" src="base/8824.jpg" alt="" width="1920" height="1080" loading="lazy"><div class="ly rv" data-b="98,320,638,434" style="left:98px;top:320px;width:638px;height:434px;background-image:url(bg3/8824.jpg);background-position:-98px -320px"></div><div class="ly rv" data-b="708,521,142,30" style="left:708px;top:521px;width:142px;height:30px;background-image:url(bg3/8824.jpg);background-position:-708px -521px"></div><div class="ly rv" data-b="822,376,30,468" style="left:822px;top:376px;width:30px;height:468px;background-image:url(bg3/8824.jpg);background-position:-822px -376px"></div><div class="ly rv" data-b="812,363,50,50" style="left:812px;top:363px;width:50px;height:50px;background-image:url(bg3/8824.jpg);background-position:-812px -363px"></div><div class="ly rv" data-b="882,532,912,29" style="left:882px;top:532px;width:912px;height:29px;background-image:url(bg3/8824.jpg);background-position:-882px -532px"></div><div class="ly rv" data-b="812,582,50,50" style="left:812px;top:582px;width:50px;height:50px;background-image:url(bg3/8824.jpg);background-position:-812px -582px"></div><div class="ly rv" data-b="882,751,912,29" style="left:882px;top:751px;width:912px;height:29px;background-image:url(bg3/8824.jpg);background-position:-882px -751px"></div><div class="ly rv" data-b="812,801,50,50" style="left:812px;top:801px;width:50px;height:50px;background-image:url(bg3/8824.jpg);background-position:-812px -801px"></div></div></div></section>
+<section class="presentation-end" id="presentation-end" aria-labelledby="presentation-end-title">
+  <h2 id="presentation-end-title">Thanks for Watching</h2>
+  <nav class="presentation-end-links" aria-label="발표 자료 링크">
+    <a class="presentation-end-link" href="https://kjyts.github.io/RelayCare/">
+      <span><strong>A. Presentation Web</strong><span>[링크 바로가기]</span></span>
+      <img src="img/closing-presentation-qr.png" width="296" height="296" alt="">
+    </a>
+    <a class="presentation-end-link" href="https://kjyts.github.io/RelayCare_Web/">
+      <span><strong>B. UI Prototype Web</strong><span>[링크 바로가기]</span></span>
+      <img src="img/closing-prototype-qr.png" width="296" height="296" alt="">
+    </a>
+  </nav>
+</section>
+
 <div class="pm" id="ppBrand" role="dialog" aria-modal="true" aria-label="브랜드" aria-hidden="true"><div class="pm-bg"></div><div class="pm-box"><button class="pm-x" aria-label="닫기">✕</button><div class="pm-in" id="ppBrandIn">
 <div class="bd">
   <header class="bd-hero">
